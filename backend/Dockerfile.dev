@@ -1,0 +1,19 @@
+FROM golang:1.26.0
+
+WORKDIR /src
+
+ENV GO111MODULE=on \
+    CGO_ENABLED=0 \
+    PATH="/go/bin:${PATH}"
+
+# hot-reload tool
+RUN go install github.com/air-verse/air@latest
+
+# preload dependencies for faster first run
+COPY go.mod go.sum ./
+COPY third_party ./third_party
+RUN go mod download
+
+COPY . .
+
+CMD ["air", "-c", ".air.toml"]

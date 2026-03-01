@@ -1,0 +1,96 @@
+name: windadmin
+
+networks:
+  app-tier:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  redis-data:
+  minio-data:
+  go-mod-cache:
+  go-build-cache:
+
+services:
+  postgres:
+    image: docker.io/timescale/timescaledb:latest-pg18
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    networks:
+      - app-tier
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "*Abcd123456"
+      POSTGRES_DB: gwa
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gwa -h 127.0.0.1 -p 5432"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  redis:
+    image: docker.io/bitnami/redis:latest
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - app-tier
+    environment:
+      ALLOW_EMPTY_PASSWORD: "no"
+      REDIS_PASSWORD: "*Abcd123456"
+      REDIS_AOF_ENABLED: "no"
+      REDIS_IO_THREADS_DO_READS: "yes"
+      REDIS_DISABLE_COMMANDS: FLUSHDB,FLUSHALL,CONFIG
+    volumes:
+      - redis-data:/bitnami/redis/data
+
+  minio:
+    image: docker.io/minio/minio:latest
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - app-tier
+    environment:
+      MINIO_ROOT_USER: root
+      MINIO_ROOT_PASSWORD: "*Abcd123456"
+    volumes:
+      - minio-data:/data
+    command: server /data --console-address ":9001"
+
+  admin-service:
+    build:
+      context: ./
+      dockerfile: Dockerfile.dev
+    image: redhare-admin/admin-service:dev
+    container_name: windadmin-admin-service-dev
+    restart: unless-stopped
+    working_dir: /src
+    command: ["air", "-c", ".air.toml"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      minio:
+        condition: service_started
+    ports:
+      - "7788:7788"
+      - "7789:7789"
+    networks:
+      - app-tier
+    environment:
+      GO111MODULE: "on"
+      CGO_ENABLED: "0"
+      GOMODCACHE: /go/pkg/mod
+      GOCACHE: /root/.cache/go-build
+      TZ: Asia/Shanghai
+    volumes:
+      - ./:/src
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build

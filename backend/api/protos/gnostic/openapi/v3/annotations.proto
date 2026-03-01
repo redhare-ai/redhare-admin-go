@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package gnostic.openapi.v3;
+
+import "openapiv3/OpenAPIv3.proto";
+import "google/protobuf/descriptor.proto";
+
+option go_package = "github.com/google/gnostic/openapiv3;openapi_v3";
+
+extend google.protobuf.FileOptions {
+  .openapi.v3.Document document = 1143;
+}
+
+extend google.protobuf.MethodOptions {
+  .openapi.v3.Operation operation = 1143;
+}
+
+extend google.protobuf.MessageOptions {
+  .openapi.v3.Schema schema = 1143;
+}
+
+extend google.protobuf.FieldOptions {
+  .openapi.v3.Schema property = 1143;
+}

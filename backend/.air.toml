@@ -1,0 +1,29 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "go build -o ./tmp/server ./app/admin/service/cmd/server"
+bin = "./tmp/server"
+args_bin = ["-c", "./app/admin/service/configs"]
+include_ext = ["go", "yaml", "yml", "toml", "json"]
+exclude_dir = [
+  ".git",
+  ".github",
+  ".idea",
+  ".vscode",
+  ".cache",
+  "tmp",
+  "vendor",
+  "frontend",
+  "docs",
+]
+delay = 1000
+stop_on_error = true
+send_interrupt = true
+kill_delay = "2s"
+
+[log]
+time = true
+
+[misc]
+clean_on_exit = true

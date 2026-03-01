@@ -1,0 +1,28 @@
+.git
+.github
+.gitignore
+.env
+.env.*
+
+# local caches/build outputs
+.cache
+tmp
+bin
+dist
+coverage
+
+# IDE/editor files
+.idea
+.vscode
+*.swp
+*.swo
+
+# docs and markdown
+*.md
+README*
+docs
+
+# test artifacts
+test-results
+playwright-report
+
